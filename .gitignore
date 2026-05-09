@@ -1,0 +1,4 @@
+.venv/
+broker.log
+__pycache__/
+*.pyc
