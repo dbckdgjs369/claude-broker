@@ -51,19 +51,21 @@ async def send(req: SendRequest):
         "message": req.message,
         "timestamp": datetime.now().isoformat(),
     }
-    inboxes[req.to_session].append(msg)
-
     dead = []
+    delivered = False
     for ws in ws_connections[req.to_session]:
         try:
             await ws.send_text(json.dumps(msg, ensure_ascii=False))
+            delivered = True
         except Exception:
             dead.append(ws)
     for ws in dead:
         ws_connections[req.to_session].remove(ws)
 
-    via_ws = len(ws_connections[req.to_session]) > 0
-    return {"ok": True, "msg_id": msg["id"], "realtime": via_ws}
+    if not delivered:
+        inboxes[req.to_session].append(msg)
+
+    return {"ok": True, "msg_id": msg["id"], "realtime": delivered}
 
 
 @app.get("/inbox/{name}")

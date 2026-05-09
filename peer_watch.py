@@ -23,7 +23,10 @@ async def watch(session_name: str):
                 raw = await asyncio.wait_for(ws.recv(), timeout=TIMEOUT)
                 msg = json.loads(raw)
                 with open("/tmp/claude-peer-msg.json", "w") as f:
-                    json.dump(msg, f, ensure_ascii=False)
+                    json.dump({"session": session_name, "msg": msg}, f, ensure_ascii=False)
+                sender = msg.get("from", "unknown") if isinstance(msg, dict) else "unknown"
+                content = msg.get("message", "") if isinstance(msg, dict) else str(msg)
+                print(f"[{sender} → {session_name}]: {content}", flush=True)
                 sys.exit(2)
             except asyncio.TimeoutError:
                 sys.exit(0)
