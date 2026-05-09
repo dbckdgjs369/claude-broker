@@ -22,8 +22,8 @@ async def watch(session_name: str):
             try:
                 raw = await asyncio.wait_for(ws.recv(), timeout=TIMEOUT)
                 msg = json.loads(raw)
-                ts = msg["timestamp"][11:19]
-                print(f"[{ts}] {msg['from']} → {msg['message']}")
+                with open("/tmp/claude-peer-msg.json", "w") as f:
+                    json.dump(msg, f, ensure_ascii=False)
                 sys.exit(2)
             except asyncio.TimeoutError:
                 sys.exit(0)
